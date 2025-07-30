@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 from jinja2 import Environment, PackageLoader
 from mirascope import BaseMessageParam, llm, prompt_template
 from pydantic import BaseModel, AnyHttpUrl
+from security import safe_requests
 
 system_template = """As an AI expert in legal affairs, your task is to provide concise, yet comprehensive 
     summaries of legal news articles for time-constrained attorneys. These summaries should highlight the critical 
@@ -152,7 +153,7 @@ def scrape_news_articles_today(scrape_date: datetime.date) -> list[ScrapedArticl
     """
 )
 def get_summary(article: ScrapedArticle) -> NewsArticle:
-    r = requests.get(article.source_link)
+    r = safe_requests.get(article.source_link)
     soup = BeautifulSoup(r.content, "html5lib")
     article_content = (
         soup.article.h1.text
